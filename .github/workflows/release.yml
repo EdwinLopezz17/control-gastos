@@ -70,7 +70,8 @@ jobs:
           REPO="${GITHUB_REPOSITORY}"
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/control-gastos.apk
-          NOTES=$(git log -1 --pretty=%B)
+          NOTES=$(git log -1 --pretty=%B | grep -v -i '^co-authored-by:' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+          printf '%s\n' "$NOTES" > dist/notes.md
           jq -n \
             --argjson code "$VERSION_CODE" \
             --arg name "$VERSION_NAME" \
@@ -85,7 +86,7 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           name: Control de Gastos ${{ env.VERSION_NAME }}
-          body: ${{ github.event.head_commit.message }}
+          body_path: dist/notes.md
           make_latest: true
           files: |
             dist/control-gastos.apk
