@@ -28,10 +28,12 @@ android {
         create("release") {
             val keystorePath = providers.environmentVariable("KEYSTORE_FILE").orNull
             if (keystorePath != null) {
+                fun required(name: String) = providers.environmentVariable(name).orNull
+                    ?: error("Falta la variable de entorno $name para firmar el APK")
                 storeFile = file(keystorePath)
-                storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").get()
-                keyAlias = providers.environmentVariable("KEY_ALIAS").get()
-                keyPassword = providers.environmentVariable("KEY_PASSWORD").get()
+                storePassword = required("KEYSTORE_PASSWORD")
+                keyAlias = required("KEY_ALIAS")
+                keyPassword = required("KEY_PASSWORD")
             } else {
                 storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
                 storePassword = "android"
