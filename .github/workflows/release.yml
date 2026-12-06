@@ -47,7 +47,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew :app:testDebugUnitTest 2>&1 | tee gradle-test.log || {
-            { echo '### Falló: pruebas'; echo '```'; grep -E -A25 'What went wrong|FAILED|^e:' gradle-test.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -E -A4 'What went wrong|Could not|error:|^e:|FAILED|Exception' gradle-test.log | grep -v '^--$' | head -12 | while IFS= read -r line; do echo "::error title=Gradle (pruebas)::$line"; done
             exit 1
           }
 
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew :app:assembleRelease 2>&1 | tee gradle-release.log || {
-            { echo '### Falló: compilación'; echo '```'; grep -E -A25 'What went wrong|FAILED|^e:' gradle-release.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -E -A4 'What went wrong|Could not|error:|^e:|FAILED|Exception' gradle-release.log | grep -v '^--$' | head -12 | while IFS= read -r line; do echo "::error title=Gradle (compilación)::$line"; done
             exit 1
           }
 
