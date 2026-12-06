@@ -21,10 +21,14 @@ jobs:
       - name: Calcular versión
         run: echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37.0 build-tools;36.0.0 platform-tools"
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -40,14 +44,24 @@ jobs:
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
       - name: Pruebas
-        run: ./gradlew :app:testDebugUnitTest
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest 2>&1 | tee gradle-test.log || {
+            { echo '### Falló: pruebas'; echo '```'; grep -E -A25 'What went wrong|FAILED|^e:' gradle-test.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
 
       - name: Compilar APK firmado
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease 2>&1 | tee gradle-release.log || {
+            { echo '### Falló: compilación'; echo '```'; grep -E -A25 'What went wrong|FAILED|^e:' gradle-release.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
 
       - name: Preparar archivos de la versión
         run: |
