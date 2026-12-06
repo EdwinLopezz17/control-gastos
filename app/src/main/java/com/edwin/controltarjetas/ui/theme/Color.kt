@@ -1,0 +1,38 @@
+package com.edwin.controltarjetas.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val Ink = Color(0xFF0E1726)
+val Midnight = Color(0xFF22324F)
+val Champagne = Color(0xFFD9BC8C)
+val ChampagneDeep = Color(0xFF9A7B4F)
+val ChampagneMist = Color(0xFFF1E7D6)
+val Ivory = Color(0xFFF7F4EE)
+val Pearl = Color(0xFFFFFFFF)
+val Linen = Color(0xFFEFEAE0)
+val Sand = Color(0xFFE6DFD2)
+val Stone = Color(0xFFCFC7B8)
+val Slate = Color(0xFF5E6778)
+
+val NightBackground = Color(0xFF0A1019)
+val NightSurfaceLow = Color(0xFF111927)
+val NightSurface = Color(0xFF162031)
+val NightSurfaceHigh = Color(0xFF1D293E)
+val NightOutline = Color(0xFF39445A)
+val NightOutlineVariant = Color(0xFF283247)
+val Moonlight = Color(0xFFECE6DA)
+val Haze = Color(0xFFA8AFBE)
+
+val Burgundy = Color(0xFF6B1222)
+val Coral = Color(0xFFE2553A)
+val CoralSoft = Color(0xFFFBE2DA)
+val Wine = Color(0xFF4A0E18)
+val Garnet = Color(0xFFA62633)
+val AlertRed = Color(0xFFD8343F)
+val AlertRedBright = Color(0xFFE5383B)
+val AlertRedSoft = Color(0xFFFADADB)
+val Oxblood = Color(0xFF7A0F1E)
+val EmeraldDeep = Color(0xFF0A3A2B)
+val Emerald = Color(0xFF1F7D5B)
+val EmeraldSoft = Color(0xFFDDEFE6)
+val Crimson = Color(0xFFB3261E)

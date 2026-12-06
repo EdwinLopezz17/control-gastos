@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ControlTarjetas</string>
+    <string name="channel_card_alerts">Alertas de tarjetas</string>
+</resources>
