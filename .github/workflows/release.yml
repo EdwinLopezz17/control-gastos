@@ -15,10 +15,11 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      VERSION_CODE: ${{ github.run_number + 1 }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Calcular versión
+        run: echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
