@@ -70,14 +70,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.edwin.controltarjetas.domain.model.ExpenseCatalog
 import com.edwin.controltarjetas.domain.model.ExpenseKind
+import com.edwin.controltarjetas.ui.common.CURRENCY_SYMBOL
 import com.edwin.controltarjetas.ui.components.DatePickerField
 import com.edwin.controltarjetas.ui.components.FormSection
 import com.edwin.controltarjetas.ui.components.categoryIcon
 import com.edwin.controltarjetas.ui.theme.Champagne
 import com.edwin.controltarjetas.ui.theme.Ink
 import com.edwin.controltarjetas.ui.theme.chartPalette
-import java.text.NumberFormat
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -246,13 +245,6 @@ fun ExpenseFormScreen(
                         )
                     }
                 }
-                if (state.cardId != null) {
-                    Text(
-                        "Este gasto cuenta como consumo del mes de la tarjeta.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -342,14 +334,13 @@ private fun NewCategoryDialog(validate: (String) -> String?, onDismiss: () -> Un
 @Composable
 private fun AmountInput(value: String, autoFocus: Boolean, onValueChange: (String) -> Unit) {
     val focusRequester = remember { FocusRequester() }
-    val currencySymbol = remember { NumberFormat.getCurrencyInstance(Locale.getDefault()).currency?.symbol.orEmpty() }
     LaunchedEffect(autoFocus) { if (autoFocus) focusRequester.requestFocus() }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("MONTO", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                currencySymbol,
+                CURRENCY_SYMBOL,
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

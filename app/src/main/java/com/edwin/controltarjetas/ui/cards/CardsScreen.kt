@@ -309,13 +309,11 @@ private fun CardTile(
                 Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val hasExpenses = overview.spentThisMonth > 0
                 StatusToggle(
                     checked = overview.usedThisMonth,
-                    checkedLabel = if (hasExpenses) "Con gastos" else "Consumida",
+                    checkedLabel = "Consumida",
                     uncheckedLabel = "Marcar consumida",
                     accent = if (overview.usedThisMonth) Emerald else tone.accent,
-                    enabled = !hasExpenses,
                     onClick = onToggleUsed,
                     modifier = Modifier.weight(1f),
                 )

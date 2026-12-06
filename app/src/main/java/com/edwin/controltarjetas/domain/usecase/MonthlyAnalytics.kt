@@ -23,22 +23,13 @@ data class CategoryTotal(val category: String, val amount: Double)
 
 object MonthlyAnalytics {
 
-    fun daysCounted(month: YearMonth, today: LocalDate): Int {
-        val current = YearMonth.from(today)
-        return when {
-            month.isAfter(current) -> 0
-            month == current -> today.dayOfMonth
-            else -> month.lengthOfMonth()
-        }
-    }
-
-    fun summarize(month: YearMonth, expenses: List<Expense>, incomes: List<Income>, today: LocalDate): MonthSummary {
+    fun summarize(month: YearMonth, expenses: List<Expense>, incomes: List<Income>): MonthSummary {
         val monthExpenses = expenses.inMonth(month)
         return MonthSummary(
             month = month,
             totalSpent = monthExpenses.sumOf { it.amount },
             totalIncome = incomes.filter { YearMonth.from(it.date) == month }.sumOf { it.amount },
-            daysCounted = daysCounted(month, today),
+            daysCounted = month.lengthOfMonth(),
             expenseCount = monthExpenses.size,
         )
     }
@@ -62,14 +53,14 @@ object MonthlyAnalytics {
         return totals.toList()
     }
 
-    fun trailingMonths(endMonth: YearMonth, count: Int, expenses: List<Expense>, incomes: List<Income>, today: LocalDate): List<MonthSummary> =
-        (count - 1 downTo 0).map { summarize(endMonth.minusMonths(it.toLong()), expenses, incomes, today) }
+    fun trailingMonths(endMonth: YearMonth, count: Int, expenses: List<Expense>, incomes: List<Income>): List<MonthSummary> =
+        (count - 1 downTo 0).map { summarize(endMonth.minusMonths(it.toLong()), expenses, incomes) }
 
     fun history(expenses: List<Expense>, incomes: List<Income>, today: LocalDate): List<MonthSummary> {
         val current = YearMonth.from(today)
         val earliest = (expenses.map { it.date } + incomes.map { it.date }).minOrNull()?.let(YearMonth::from) ?: current
         val months = generateSequence(current) { it.minusMonths(1) }.takeWhile { !it.isBefore(earliest) }
-        return months.map { summarize(it, expenses, incomes, today) }.toList()
+        return months.map { summarize(it, expenses, incomes) }.toList()
     }
 
     private fun List<Expense>.inMonth(month: YearMonth) = filter { YearMonth.from(it.date) == month }

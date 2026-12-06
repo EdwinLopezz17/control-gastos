@@ -51,11 +51,11 @@ class AnalyticsViewModel(
         val monthExpenses = expenses.filter { YearMonth.from(it.date) == month }
         AnalyticsUiState(
             month = month,
-            summary = MonthlyAnalytics.summarize(month, expenses, incomes, today),
+            summary = MonthlyAnalytics.summarize(month, expenses, incomes),
             byKind = MonthlyAnalytics.byKind(monthExpenses),
             byCategory = MonthlyAnalytics.byCategory(monthExpenses, CATEGORY_LIMIT),
             daily = MonthlyAnalytics.daily(month, expenses),
-            trend = MonthlyAnalytics.trailingMonths(month, TREND_MONTHS, expenses, incomes, today),
+            trend = MonthlyAnalytics.trailingMonths(month, TREND_MONTHS, expenses, incomes),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnalyticsUiState())
 

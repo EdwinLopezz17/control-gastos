@@ -50,17 +50,17 @@ import androidx.compose.ui.unit.sp
 import com.edwin.controltarjetas.domain.model.ExpenseKind
 import com.edwin.controltarjetas.domain.usecase.CategoryTotal
 import com.edwin.controltarjetas.domain.usecase.MonthSummary
+import com.edwin.controltarjetas.ui.common.AppLocale
 import com.edwin.controltarjetas.ui.common.asDayMonth
 import com.edwin.controltarjetas.ui.common.asMoney
 import com.edwin.controltarjetas.ui.common.asMonthTitle
 import com.edwin.controltarjetas.ui.theme.chartPalette
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-private val shortMonthFormat = DateTimeFormatter.ofPattern("MMM", Locale.getDefault())
+private val shortMonthFormat = DateTimeFormatter.ofPattern("MMM", AppLocale)
 
 @Composable
 fun ChartCard(

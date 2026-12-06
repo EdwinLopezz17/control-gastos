@@ -167,7 +167,7 @@ private fun MetricsGrid(summary: MonthSummary) {
                 summary.dailyAverage.asMoney(),
                 Icons.Outlined.CalendarToday,
                 Modifier.weight(1f),
-                caption = "en ${summary.daysCounted} días",
+                caption = "sobre ${summary.daysCounted} días del mes",
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

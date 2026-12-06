@@ -42,7 +42,7 @@ class SummaryViewModel(
         val today = LocalDate.now()
         SummaryUiState(
             month = month,
-            summary = MonthlyAnalytics.summarize(month, expenses, incomes, today),
+            summary = MonthlyAnalytics.summarize(month, expenses, incomes),
             incomes = incomes.filter { YearMonth.from(it.date) == month },
             history = MonthlyAnalytics.history(expenses, incomes, today),
         )

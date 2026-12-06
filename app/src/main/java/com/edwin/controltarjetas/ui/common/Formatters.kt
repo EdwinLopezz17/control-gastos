@@ -7,10 +7,14 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-private val currencyFormat = NumberFormat.getCurrencyInstance(Locale.getDefault())
-private val dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault())
-private val dayMonthFormat = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-private val monthYearFormat = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
+val AppLocale: Locale = Locale.forLanguageTag("es-PE")
+
+const val CURRENCY_SYMBOL = "S/"
+
+private val currencyFormat = NumberFormat.getCurrencyInstance(AppLocale)
+private val dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy", AppLocale)
+private val dayMonthFormat = DateTimeFormatter.ofPattern("d MMM", AppLocale)
+private val monthYearFormat = DateTimeFormatter.ofPattern("MMMM yyyy", AppLocale)
 
 fun Double.asMoney(): String = currencyFormat.format(this)
 
@@ -28,7 +32,7 @@ fun Long.asRelativeDays(): String = when (this) {
     else -> "en $this días"
 }
 
-private val weekdayFormat = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.getDefault())
+private val weekdayFormat = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", AppLocale)
 
 fun LocalDate.asDayLabel(today: LocalDate = LocalDate.now()): String = when (this) {
     today -> "Hoy"

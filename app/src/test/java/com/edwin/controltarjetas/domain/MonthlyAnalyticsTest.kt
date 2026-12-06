@@ -30,17 +30,18 @@ class MonthlyAnalyticsTest {
     )
 
     @Test
-    fun currentMonthAveragesOverElapsedDays() {
-        val summary = MonthlyAnalytics.summarize(december, expenses, incomes, today)
+    fun currentMonthAveragesOverAllDaysOfTheMonth() {
+        val summary = MonthlyAnalytics.summarize(december, expenses, incomes)
         assertEquals(180.0, summary.totalSpent, 0.001)
-        assertEquals(18.0, summary.dailyAverage, 0.001)
+        assertEquals(31, summary.daysCounted)
+        assertEquals(180.0 / 31, summary.dailyAverage, 0.001)
         assertEquals(820.0, summary.saved, 0.001)
         assertEquals(0.82, summary.savingsRate!!, 0.001)
     }
 
     @Test
-    fun pastMonthAveragesOverWholeMonthAndCanBeNegative() {
-        val summary = MonthlyAnalytics.summarize(november, expenses, incomes, today)
+    fun pastMonthAveragesOverAllDaysAndCanBeNegative() {
+        val summary = MonthlyAnalytics.summarize(november, expenses, incomes)
         assertEquals(10.0, summary.dailyAverage, 0.001)
         assertEquals(-100.0, summary.saved, 0.001)
     }

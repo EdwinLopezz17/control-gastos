@@ -9,6 +9,6 @@ data class CardOverview(
     val nextStatementDate: LocalDate,
     val nextPaymentDate: LocalDate,
 ) {
-    val usedThisMonth: Boolean get() = status.markedAsUsed || spentThisMonth > 0
+    val usedThisMonth: Boolean get() = status.markedAsUsed
     val availableCredit: Double get() = card.creditLimit - spentThisMonth
 }

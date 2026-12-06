@@ -118,7 +118,7 @@ fun CardDetailScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             card?.let { current ->
-                item(key = "hero") { CardHero(current, spentThisMonth) }
+                item(key = "hero") { CardHero(current) }
                 item(key = "stats") { CardStats(current, spentThisMonth) }
                 item(key = "movements") {
                     Text(
@@ -167,9 +167,8 @@ fun CardDetailScreen(
 }
 
 @Composable
-private fun CardHero(card: CreditCard, spentThisMonth: Double) {
+private fun CardHero(card: CreditCard) {
     val tone = when {
-        spentThisMonth > 0 -> CardTone.Consumed
         card.requiresMonthlyUse -> CardTone.Pending
         else -> CardTone.Neutral
     }
@@ -266,7 +265,7 @@ private fun EmptyMovements() {
         Spacer(Modifier.height(10.dp))
         Text("Aún no hay movimientos", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Registra un gasto con esta tarjeta para marcarla como consumida.",
+            "Los gastos que pagues con esta tarjeta aparecerán aquí.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
