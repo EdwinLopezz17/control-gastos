@@ -22,6 +22,9 @@ fun CardEntity.toDomain() = CreditCard(
     paymentDueDay = paymentDueDay,
     requiresMonthlyUse = requiresMonthlyUse,
     reminderDaysBefore = reminderDaysBefore,
+    membershipMonth = membershipMonth,
+    membershipDay = membershipDay,
+    membershipReminderDays = membershipReminderDays,
 )
 
 fun CreditCard.toEntity() = CardEntity(
@@ -34,6 +37,9 @@ fun CreditCard.toEntity() = CardEntity(
     paymentDueDay = paymentDueDay,
     requiresMonthlyUse = requiresMonthlyUse,
     reminderDaysBefore = reminderDaysBefore,
+    membershipMonth = membershipMonth,
+    membershipDay = membershipDay,
+    membershipReminderDays = membershipReminderDays,
 )
 
 fun ExpenseEntity.toDomain() = Expense(

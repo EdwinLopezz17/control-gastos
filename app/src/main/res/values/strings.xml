@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">ControlTarjetas</string>
     <string name="channel_card_alerts">Alertas de tarjetas</string>
+    <string name="channel_membership_alerts">Cobros de membresía</string>
 </resources>

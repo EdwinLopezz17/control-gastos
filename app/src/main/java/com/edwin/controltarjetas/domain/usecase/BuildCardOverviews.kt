@@ -23,6 +23,13 @@ fun buildCardOverviews(
             spentThisMonth = spentByCard[card.id] ?: 0.0,
             nextStatementDate = PaymentSchedule.nextOccurrence(card.statementDay, today),
             nextPaymentDate = PaymentSchedule.nextOccurrence(card.paymentDueDay, today),
+            nextMembershipDate = card.membershipDate(today),
         )
     }
+}
+
+fun CreditCard.membershipDate(today: LocalDate): LocalDate? {
+    val month = membershipMonth ?: return null
+    val day = membershipDay ?: return null
+    return PaymentSchedule.nextAnnualOccurrence(month, day, today)
 }

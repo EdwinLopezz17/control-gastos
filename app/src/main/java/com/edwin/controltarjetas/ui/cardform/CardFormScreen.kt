@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -32,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.edwin.controltarjetas.ui.components.CardFooterValue
 import com.edwin.controltarjetas.ui.components.CreditCardVisual
+import com.edwin.controltarjetas.ui.common.asDayMonth
+import com.edwin.controltarjetas.ui.components.DatePickerField
 import com.edwin.controltarjetas.ui.components.FormSection
 import com.edwin.controltarjetas.ui.theme.CardTone
 import com.edwin.controltarjetas.ui.theme.Champagne
@@ -149,13 +153,13 @@ fun CardFormScreen(
                     label = "Días de anticipación",
                     value = state.reminderDaysBefore,
                     keyboardType = KeyboardType.Number,
-                    supporting = "Te avisaremos antes del corte y del pago",
+                    supporting = "Aviso diario a las 11:00 antes del corte y del pago",
                 ) { v -> viewModel.update { it.copy(reminderDaysBefore = v.filter(Char::isDigit).take(2)) } }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Consumo mensual obligatorio", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "Aparecerá en alerta hasta que registres un consumo",
+                            "Te avisaremos cada día a las 11:00 hasta que la marques como consumida",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -165,6 +169,39 @@ fun CardFormScreen(
                         onCheckedChange = { checked -> viewModel.update { it.copy(requiresMonthlyUse = checked) } },
                         colors = SwitchDefaults.colors(checkedTrackColor = Emerald),
                     )
+                }
+            }
+            FormSection("Membresía anual") {
+                DatePickerField(
+                    label = "Fecha de cobro",
+                    date = state.membershipDate,
+                    onDateChange = { date -> viewModel.update { it.copy(membershipDate = date) } },
+                    placeholder = "Sin configurar",
+                    showYear = false,
+                )
+                val membershipDate = state.membershipDate
+                if (membershipDate == null) {
+                    Text(
+                        "Agrégala si tu tarjeta cobra membresía para recordarte llamar al banco.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    FormField(
+                        label = "Avisarme con días de anticipación",
+                        value = state.membershipReminderDays,
+                        keyboardType = KeyboardType.Number,
+                        supporting = "Aviso diario a las 11:00 hasta el ${membershipDate.asDayMonth()}, " +
+                            "aunque la tarjeta esté consumida o pagada",
+                    ) { v -> viewModel.update { it.copy(membershipReminderDays = v.filter(Char::isDigit).take(2)) } }
+                    TextButton(
+                        onClick = { viewModel.update { it.copy(membershipDate = null) } },
+                        contentPadding = PaddingValues(horizontal = 4.dp),
+                    ) {
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.size(6.dp))
+                        Text("Quitar membresía", style = MaterialTheme.typography.labelMedium)
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))

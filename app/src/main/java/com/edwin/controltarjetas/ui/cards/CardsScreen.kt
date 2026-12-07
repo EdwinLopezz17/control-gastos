@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,12 +59,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.edwin.controltarjetas.domain.model.CardOverview
+import com.edwin.controltarjetas.notifications.AlertScheduler
 import com.edwin.controltarjetas.ui.common.asDayMonth
 import com.edwin.controltarjetas.ui.common.asMoney
 import com.edwin.controltarjetas.ui.common.asMonthTitle
@@ -98,6 +101,7 @@ fun CardsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -137,11 +141,17 @@ fun CardsScreen(
 
                 val onToggleUsed: (CardOverview) -> Unit = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    viewModel.toggleUsed(it)
+                    scope.launch {
+                        viewModel.toggleUsed(it).join()
+                        AlertScheduler.clearResolvedAlerts(context)
+                    }
                 }
                 val onTogglePaid: (CardOverview) -> Unit = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    viewModel.togglePaid(it)
+                    scope.launch {
+                        viewModel.togglePaid(it).join()
+                        AlertScheduler.clearResolvedAlerts(context)
+                    }
                 }
 
                 cardSection(
@@ -327,6 +337,37 @@ private fun CardTile(
                     modifier = Modifier.weight(1f),
                 )
             }
+            overview.nextMembershipDate
+                ?.takeIf { it.daysFrom(today) <= card.membershipReminderDays }
+                ?.let { date -> MembershipNotice(card.bank, date.daysFrom(today), date) }
+        }
+    }
+}
+
+@Composable
+private fun MembershipNotice(bank: String, daysLeft: Long, date: LocalDate) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 6.dp, end = 6.dp, bottom = 6.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Coral.copy(alpha = 0.12f))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Phone, contentDescription = null, tint = Coral, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(10.dp))
+        Column {
+            Text(
+                "Membresía se cobra ${daysLeft.asRelativeDays()} (${date.asDayMonth()})",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                "Llama a ${bank.ifBlank { "tu banco" }} para confirmar o pedir la exoneración",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.edwin.controltarjetas.domain.model.CreditCard
 import com.edwin.controltarjetas.domain.repository.CardRepository
+import com.edwin.controltarjetas.domain.usecase.membershipDate
 import com.edwin.controltarjetas.ui.common.appContainer
 import com.edwin.controltarjetas.ui.navigation.Routes
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 data class CardFormState(
     val alias: String = "",
@@ -26,13 +28,16 @@ data class CardFormState(
     val paymentDueDay: String = "",
     val requiresMonthlyUse: Boolean = true,
     val reminderDaysBefore: String = "3",
+    val membershipDate: LocalDate? = null,
+    val membershipReminderDays: String = CreditCard.DEFAULT_MEMBERSHIP_REMINDER_DAYS.toString(),
     val saved: Boolean = false,
 ) {
     val isValid: Boolean
         get() = alias.isNotBlank() &&
             statementDay.toIntOrNull() in 1..31 &&
             paymentDueDay.toIntOrNull() in 1..31 &&
-            (reminderDaysBefore.toIntOrNull() ?: -1) >= 0
+            (reminderDaysBefore.toIntOrNull() ?: -1) >= 0 &&
+            (membershipDate == null || (membershipReminderDays.toIntOrNull() ?: -1) >= 0)
 }
 
 class CardFormViewModel(
@@ -59,6 +64,8 @@ class CardFormViewModel(
                     paymentDueDay = card.paymentDueDay.toString(),
                     requiresMonthlyUse = card.requiresMonthlyUse,
                     reminderDaysBefore = card.reminderDaysBefore.toString(),
+                    membershipDate = card.membershipDate(LocalDate.now()),
+                    membershipReminderDays = card.membershipReminderDays.toString(),
                 )
             }
         }
@@ -81,6 +88,10 @@ class CardFormViewModel(
                     paymentDueDay = form.paymentDueDay.toInt(),
                     requiresMonthlyUse = form.requiresMonthlyUse,
                     reminderDaysBefore = form.reminderDaysBefore.toInt(),
+                    membershipMonth = form.membershipDate?.monthValue,
+                    membershipDay = form.membershipDate?.dayOfMonth,
+                    membershipReminderDays = form.membershipReminderDays.toIntOrNull()
+                        ?: CreditCard.DEFAULT_MEMBERSHIP_REMINDER_DAYS,
                 ),
             )
             _state.update { it.copy(saved = true) }

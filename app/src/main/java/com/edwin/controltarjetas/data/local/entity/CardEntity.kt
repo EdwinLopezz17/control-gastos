@@ -1,5 +1,6 @@
 package com.edwin.controltarjetas.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -14,4 +15,7 @@ data class CardEntity(
     val paymentDueDay: Int,
     val requiresMonthlyUse: Boolean,
     val reminderDaysBefore: Int,
+    val membershipMonth: Int?,
+    val membershipDay: Int?,
+    @ColumnInfo(defaultValue = "7") val membershipReminderDays: Int,
 )

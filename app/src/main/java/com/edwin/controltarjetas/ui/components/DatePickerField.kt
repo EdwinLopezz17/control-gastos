@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.edwin.controltarjetas.ui.common.asDayMonth
 import com.edwin.controltarjetas.ui.common.asShortDate
 import java.time.Instant
 import java.time.LocalDate
@@ -32,7 +33,14 @@ import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DatePickerField(label: String, date: LocalDate, onDateChange: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
+fun DatePickerField(
+    label: String,
+    date: LocalDate?,
+    onDateChange: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "Elegir fecha",
+    showYear: Boolean = true,
+) {
     var open by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
     val relative = when (date) {
@@ -51,13 +59,21 @@ fun DatePickerField(label: String, date: LocalDate, onDateChange: (LocalDate) ->
             Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
             Spacer(Modifier.width(12.dp))
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text(relative + date.asShortDate(), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = when {
+                    date == null -> placeholder
+                    showYear -> relative + date.asShortDate()
+                    else -> "${date.asDayMonth()} · cada año"
+                },
+                style = MaterialTheme.typography.titleSmall,
+                color = if (date == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 
     if (open) {
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
+            initialSelectedDateMillis = (date ?: today).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
         )
         DatePickerDialog(
             onDismissRequest = { open = false },

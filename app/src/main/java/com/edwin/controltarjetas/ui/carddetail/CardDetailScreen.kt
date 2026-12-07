@@ -49,6 +49,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.edwin.controltarjetas.domain.model.CreditCard
 import com.edwin.controltarjetas.domain.model.Expense
+import com.edwin.controltarjetas.domain.usecase.membershipDate
+import com.edwin.controltarjetas.ui.common.asDayMonth
 import com.edwin.controltarjetas.ui.common.asMoney
 import com.edwin.controltarjetas.ui.common.asShortDate
 import com.edwin.controltarjetas.domain.model.ExpenseCatalog
@@ -59,6 +61,7 @@ import com.edwin.controltarjetas.ui.theme.CardTone
 import com.edwin.controltarjetas.ui.theme.Champagne
 import com.edwin.controltarjetas.ui.theme.Ink
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.YearMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -196,7 +199,14 @@ private fun CardStats(card: CreditCard, spentThisMonth: Double) {
         StatTile("Disponible", (card.creditLimit - spentThisMonth).coerceAtLeast(0.0).asMoney(), Modifier.weight(1f))
     }
     Spacer(Modifier.height(10.dp))
-    StatTile("Línea de crédito", card.creditLimit.asMoney(), Modifier.fillMaxWidth())
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatTile("Línea de crédito", card.creditLimit.asMoney(), Modifier.weight(1f))
+        StatTile(
+            "Membresía",
+            card.membershipDate(LocalDate.now())?.asDayMonth() ?: "Sin cobro",
+            Modifier.weight(1f),
+        )
+    }
 }
 
 @Composable
