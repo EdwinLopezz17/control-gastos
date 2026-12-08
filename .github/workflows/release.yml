@@ -19,8 +19,16 @@ jobs:
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      API_BASE_URL: ${{ secrets.API_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verificar configuración
+        run: |
+          if [ -z "$API_BASE_URL" ]; then
+            echo "::error::Falta el secret API_BASE_URL con la URL base de la API"
+            exit 1
+          fi
 
       - name: Calcular versión
         run: echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_ENV"

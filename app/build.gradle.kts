@@ -3,9 +3,19 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.kotlin.serialization)
 }
 
+import java.util.Properties
+
 val appVersionCode = providers.environmentVariable("VERSION_CODE").orNull?.toInt() ?: 1
+
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val apiBaseUrl = (providers.environmentVariable("API_BASE_URL").orNull ?: localProperties.getProperty("api.baseUrl"))
+    ?.trim()?.trimEnd('/')?.plus("/")
+    ?: error("Falta la URL de la API: define API_BASE_URL o api.baseUrl en local.properties")
 
 android {
     namespace = "com.edwin.controltarjetas"
@@ -20,6 +30,7 @@ android {
         versionCode = appVersionCode
         versionName = "1.0.$appVersionCode"
         buildConfigField("String", "UPDATE_REPOSITORY", "\"EdwinLopezz17/control-gastos\"")
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -55,6 +66,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -81,12 +95,15 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.work.runtime.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

@@ -53,12 +53,12 @@ class SummaryViewModel(
     fun selectMonth(month: YearMonth) = months.select(month)
 
     fun addIncome(amount: Double, source: String, date: LocalDate) = viewModelScope.launch {
-        incomeRepository.add(Income(amount = amount, source = source, date = date))
+        incomeRepository.save(Income(amount = amount, source = source, date = date))
     }
 
     fun deleteIncome(income: Income) = viewModelScope.launch { incomeRepository.delete(income) }
 
-    fun restoreIncome(income: Income) = viewModelScope.launch { incomeRepository.add(income) }
+    fun restoreIncome(income: Income) = viewModelScope.launch { incomeRepository.save(income) }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

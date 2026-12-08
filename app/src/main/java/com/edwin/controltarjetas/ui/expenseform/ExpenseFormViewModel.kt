@@ -11,6 +11,7 @@ import com.edwin.controltarjetas.domain.model.CreditCard
 import com.edwin.controltarjetas.domain.model.Expense
 import com.edwin.controltarjetas.domain.model.ExpenseCatalog
 import com.edwin.controltarjetas.domain.model.ExpenseKind
+import com.edwin.controltarjetas.domain.model.newId
 import com.edwin.controltarjetas.domain.repository.CardRepository
 import com.edwin.controltarjetas.domain.repository.CategoryRepository
 import com.edwin.controltarjetas.domain.repository.ExpenseRepository
@@ -32,7 +33,7 @@ data class ExpenseFormState(
     val subcategory: String = "",
     val description: String = "",
     val date: LocalDate = LocalDate.now(),
-    val cardId: Long? = null,
+    val cardId: String? = null,
     val done: Boolean = false,
 ) {
     val parsedAmount: Double? get() = amount.replace(',', '.').toDoubleOrNull()
@@ -46,8 +47,8 @@ class ExpenseFormViewModel(
     private val categoryRepository: CategoryRepository,
 ) : ViewModel() {
 
-    private val expenseId: Long = savedStateHandle.get<Long>(Routes.ARG_EXPENSE_ID) ?: Routes.NONE
-    private val presetCardId: Long? = savedStateHandle.get<Long>(Routes.ARG_CARD_ID)?.takeIf { it != Routes.NONE }
+    private val expenseId: String = savedStateHandle.get<String>(Routes.ARG_EXPENSE_ID) ?: Routes.NONE
+    private val presetCardId: String? = savedStateHandle.get<String>(Routes.ARG_CARD_ID)?.takeIf { it != Routes.NONE }
 
     private val _state = MutableStateFlow(ExpenseFormState(cardId = presetCardId))
     val state: StateFlow<ExpenseFormState> = _state.asStateFlow()
@@ -113,7 +114,7 @@ class ExpenseFormViewModel(
         if (!form.isValid) return
         viewModelScope.launch {
             val expense = Expense(
-                id = if (isEditing) expenseId else 0,
+                id = if (isEditing) expenseId else newId(),
                 cardId = form.cardId,
                 amount = amount,
                 description = form.description.trim(),
@@ -122,7 +123,7 @@ class ExpenseFormViewModel(
                 category = form.category.trim(),
                 subcategory = form.subcategory.trim(),
             )
-            if (isEditing) expenseRepository.update(expense) else expenseRepository.add(expense)
+            expenseRepository.save(expense)
             _state.update { it.copy(done = true) }
         }
     }

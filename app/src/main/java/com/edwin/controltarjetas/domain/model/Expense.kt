@@ -3,8 +3,8 @@ package com.edwin.controltarjetas.domain.model
 import java.time.LocalDate
 
 data class Expense(
-    val id: Long = 0,
-    val cardId: Long? = null,
+    val id: String = newId(),
+    val cardId: String? = null,
     val amount: Double,
     val description: String,
     val date: LocalDate,

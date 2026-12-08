@@ -78,9 +78,12 @@ object NotificationHelper {
             .forEach { manager.cancel(it.id) }
     }
 
-    private fun CardAlert.notificationId(): Int = when (this) {
-        is CardAlert.PendingUsage -> card.id.toInt() * 3
-        is CardAlert.PaymentDue -> card.id.toInt() * 3 + 1
-        is CardAlert.MembershipFee -> card.id.toInt() * 3 + 2
+    private fun CardAlert.notificationId(): Int {
+        val base = (card.id.hashCode() and 0x0FFFFFFF) * 3
+        return when (this) {
+            is CardAlert.PendingUsage -> base
+            is CardAlert.PaymentDue -> base + 1
+            is CardAlert.MembershipFee -> base + 2
+        }
     }
 }

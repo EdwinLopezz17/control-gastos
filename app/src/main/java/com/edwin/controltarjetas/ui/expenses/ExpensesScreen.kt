@@ -54,7 +54,7 @@ import com.edwin.controltarjetas.ui.theme.chartPalette
 @Composable
 fun ExpensesScreen(
     onAddExpense: () -> Unit,
-    onOpenExpense: (Long) -> Unit,
+    onOpenExpense: (String) -> Unit,
     viewModel: ExpensesViewModel = viewModel(factory = ExpensesViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -130,7 +130,7 @@ private fun KindFilters(selected: ExpenseKind?, onSelect: (ExpenseKind?) -> Unit
 }
 
 @Composable
-private fun DayCard(day: DayGroup, onOpenExpense: (Long) -> Unit, modifier: Modifier = Modifier) {
+private fun DayCard(day: DayGroup, onOpenExpense: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(

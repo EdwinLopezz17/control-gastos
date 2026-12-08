@@ -18,7 +18,7 @@ import com.edwin.controltarjetas.data.local.entity.IncomeEntity
 
 @Database(
     entities = [CardEntity::class, ExpenseEntity::class, CardMonthStatusEntity::class, IncomeEntity::class, CustomCategoryEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -35,6 +35,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "control_tarjetas.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, "control_tarjetas.db")
+                .addMigrations(MIGRATION_4_5)
+                .build()
     }
 }

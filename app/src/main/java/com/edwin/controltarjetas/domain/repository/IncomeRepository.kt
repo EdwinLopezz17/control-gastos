@@ -5,6 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface IncomeRepository {
     fun observeAll(): Flow<List<Income>>
-    suspend fun add(income: Income): Long
+    suspend fun save(income: Income)
     suspend fun delete(income: Income)
 }

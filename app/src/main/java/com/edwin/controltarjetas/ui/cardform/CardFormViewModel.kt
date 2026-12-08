@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.edwin.controltarjetas.domain.model.CreditCard
+import com.edwin.controltarjetas.domain.model.newId
 import com.edwin.controltarjetas.domain.repository.CardRepository
 import com.edwin.controltarjetas.domain.usecase.membershipDate
 import com.edwin.controltarjetas.ui.common.appContainer
@@ -45,7 +46,7 @@ class CardFormViewModel(
     private val repository: CardRepository,
 ) : ViewModel() {
 
-    private val cardId: Long = savedStateHandle.get<Long>(Routes.ARG_CARD_ID) ?: Routes.NEW_CARD_ID
+    private val cardId: String = savedStateHandle.get<String>(Routes.ARG_CARD_ID) ?: Routes.NEW_CARD_ID
 
     private val _state = MutableStateFlow(CardFormState())
     val state: StateFlow<CardFormState> = _state.asStateFlow()
@@ -79,7 +80,7 @@ class CardFormViewModel(
         viewModelScope.launch {
             repository.save(
                 CreditCard(
-                    id = if (isEditing) cardId else 0,
+                    id = if (isEditing) cardId else newId(),
                     alias = form.alias.trim(),
                     bank = form.bank.trim(),
                     lastDigits = form.lastDigits.trim(),

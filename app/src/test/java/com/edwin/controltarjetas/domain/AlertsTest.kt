@@ -17,7 +17,7 @@ class AlertsTest {
     private val today = LocalDate.of(2026, 12, 7)
 
     private fun card(membershipMonth: Int? = 12, membershipDay: Int? = 10, membershipReminderDays: Int = 5) = CreditCard(
-        id = 1,
+        id = "card-1",
         alias = "Visa",
         bank = "BCP",
         lastDigits = "1234",

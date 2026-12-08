@@ -25,7 +25,7 @@ class CardDetailViewModel(
     private val expenseRepository: ExpenseRepository,
 ) : ViewModel() {
 
-    private val cardId: Long = checkNotNull(savedStateHandle.get<Long>(Routes.ARG_CARD_ID))
+    private val cardId: String = checkNotNull(savedStateHandle.get<String>(Routes.ARG_CARD_ID))
 
     val card: StateFlow<CreditCard?> = cardRepository.observeCard(cardId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -34,12 +34,12 @@ class CardDetailViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun addExpense(amount: Double, description: String, date: LocalDate = LocalDate.now()) = viewModelScope.launch {
-        expenseRepository.add(Expense(cardId = cardId, amount = amount, description = description, date = date))
+        expenseRepository.save(Expense(cardId = cardId, amount = amount, description = description, date = date))
     }
 
     fun deleteExpense(expense: Expense) = viewModelScope.launch { expenseRepository.delete(expense) }
 
-    fun restoreExpense(expense: Expense) = viewModelScope.launch { expenseRepository.add(expense) }
+    fun restoreExpense(expense: Expense) = viewModelScope.launch { expenseRepository.save(expense) }
 
     fun deleteCard(onDeleted: () -> Unit) = viewModelScope.launch {
         card.value?.let { cardRepository.delete(it) }

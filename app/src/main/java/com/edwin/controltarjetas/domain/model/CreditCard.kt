@@ -1,7 +1,7 @@
 package com.edwin.controltarjetas.domain.model
 
 data class CreditCard(
-    val id: Long = 0,
+    val id: String = newId(),
     val alias: String,
     val bank: String,
     val lastDigits: String,

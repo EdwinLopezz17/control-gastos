@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Phone
@@ -43,6 +44,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -66,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.edwin.controltarjetas.domain.model.CardOverview
+import com.edwin.controltarjetas.ui.account.AccountDialog
 import com.edwin.controltarjetas.notifications.AlertScheduler
 import com.edwin.controltarjetas.ui.common.asDayMonth
 import com.edwin.controltarjetas.ui.common.asMoney
@@ -91,7 +96,7 @@ private const val URGENT_THRESHOLD_DAYS = 3
 @Composable
 fun CardsScreen(
     onAddCard: () -> Unit,
-    onOpenCard: (Long) -> Unit,
+    onOpenCard: (String) -> Unit,
     onCheckAlerts: () -> Unit,
     updateAvailable: Boolean,
     onCheckUpdates: () -> Unit,
@@ -102,6 +107,9 @@ fun CardsScreen(
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
+    var showAccount by remember { mutableStateOf(false) }
+
+    if (showAccount) AccountDialog(onDismiss = { showAccount = false })
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -121,7 +129,7 @@ fun CardsScreen(
             state.isLoading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
             }
-            state.isEmpty -> EmptyWallet(onAddCard, Modifier.padding(padding))
+            state.isEmpty -> EmptyWallet(onAddCard, onOpenAccount = { showAccount = true }, Modifier.padding(padding))
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 104.dp),
@@ -136,6 +144,7 @@ fun CardsScreen(
                         },
                         updateAvailable = updateAvailable,
                         onCheckUpdates = onCheckUpdates,
+                        onOpenAccount = { showAccount = true },
                     )
                 }
 
@@ -199,7 +208,7 @@ private fun LazyListScope.cardSection(
     accent: Color,
     cards: List<CardOverview>,
     today: LocalDate,
-    onOpenCard: (Long) -> Unit,
+    onOpenCard: (String) -> Unit,
     onToggleUsed: (CardOverview) -> Unit,
     onTogglePaid: (CardOverview) -> Unit,
 ) {
@@ -225,6 +234,7 @@ private fun Header(
     onCheckAlerts: () -> Unit,
     updateAvailable: Boolean,
     onCheckUpdates: () -> Unit,
+    onOpenAccount: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -244,6 +254,10 @@ private fun Header(
         Spacer(Modifier.size(8.dp))
         FilledTonalIconButton(onClick = onCheckAlerts) {
             Icon(Icons.Outlined.NotificationsActive, contentDescription = "Revisar alertas")
+        }
+        Spacer(Modifier.size(8.dp))
+        FilledTonalIconButton(onClick = onOpenAccount) {
+            Icon(Icons.Outlined.AccountCircle, contentDescription = "Mi cuenta")
         }
     }
 }
@@ -437,7 +451,7 @@ private fun StatusToggle(
 }
 
 @Composable
-private fun EmptyWallet(onAddCard: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyWallet(onAddCard: () -> Unit, onOpenAccount: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -470,6 +484,12 @@ private fun EmptyWallet(onAddCard: () -> Unit, modifier: Modifier = Modifier) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(8.dp))
             Text("Agregar mi primera tarjeta")
+        }
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = onOpenAccount) {
+            Icon(Icons.Outlined.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.size(8.dp))
+            Text("Mi cuenta")
         }
     }
 }

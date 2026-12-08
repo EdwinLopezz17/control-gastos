@@ -89,13 +89,13 @@ fun AppNavHost() {
             composable(Routes.SUMMARY) { SummaryScreen() }
             composable(
                 Routes.CARD_FORM,
-                arguments = listOf(navArgument(Routes.ARG_CARD_ID) { type = NavType.LongType }),
+                arguments = listOf(navArgument(Routes.ARG_CARD_ID) { type = NavType.StringType }),
             ) {
                 CardFormScreen(onDone = { navController.popBackStack() })
             }
             composable(
                 Routes.CARD_DETAIL,
-                arguments = listOf(navArgument(Routes.ARG_CARD_ID) { type = NavType.LongType }),
+                arguments = listOf(navArgument(Routes.ARG_CARD_ID) { type = NavType.StringType }),
             ) {
                 CardDetailScreen(
                     onBack = { navController.popBackStack() },
@@ -107,8 +107,8 @@ fun AppNavHost() {
             composable(
                 Routes.EXPENSE_FORM,
                 arguments = listOf(
-                    navArgument(Routes.ARG_CARD_ID) { type = NavType.LongType; defaultValue = Routes.NONE },
-                    navArgument(Routes.ARG_EXPENSE_ID) { type = NavType.LongType; defaultValue = Routes.NONE },
+                    navArgument(Routes.ARG_CARD_ID) { type = NavType.StringType; defaultValue = Routes.NONE },
+                    navArgument(Routes.ARG_EXPENSE_ID) { type = NavType.StringType; defaultValue = Routes.NONE },
                 ),
             ) {
                 ExpenseFormScreen(onDone = { navController.popBackStack() })

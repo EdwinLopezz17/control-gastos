@@ -12,7 +12,7 @@ import java.time.YearMonth
 class CardOverviewTest {
 
     private val card = CreditCard(
-        id = 1,
+        id = "card-1",
         alias = "Visa",
         bank = "BCP",
         lastDigits = "1234",

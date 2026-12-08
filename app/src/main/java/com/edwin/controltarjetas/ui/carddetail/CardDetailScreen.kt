@@ -68,9 +68,9 @@ import java.time.YearMonth
 @Composable
 fun CardDetailScreen(
     onBack: () -> Unit,
-    onEdit: (Long) -> Unit,
-    onAddExpense: (Long) -> Unit,
-    onOpenExpense: (Long) -> Unit,
+    onEdit: (String) -> Unit,
+    onAddExpense: (String) -> Unit,
+    onOpenExpense: (String) -> Unit,
     viewModel: CardDetailViewModel = viewModel(factory = CardDetailViewModel.Factory),
 ) {
     val card by viewModel.card.collectAsStateWithLifecycle()

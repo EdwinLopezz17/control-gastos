@@ -7,6 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.edwin.controltarjetas.ui.auth.AuthScreen
 import com.edwin.controltarjetas.ui.navigation.AppNavHost
 import com.edwin.controltarjetas.ui.theme.ControlTarjetasTheme
 
@@ -23,7 +26,9 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             ControlTarjetasTheme {
-                AppNavHost()
+                val session by (application as ControlTarjetasApp).container.authRepository.session
+                    .collectAsStateWithLifecycle()
+                if (session == null) AuthScreen() else AppNavHost()
             }
         }
     }

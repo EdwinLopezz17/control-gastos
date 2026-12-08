@@ -27,7 +27,7 @@ fun CardEntity.toDomain() = CreditCard(
     membershipReminderDays = membershipReminderDays,
 )
 
-fun CreditCard.toEntity() = CardEntity(
+fun CreditCard.toPendingEntity(createdAt: Long, now: Long) = CardEntity(
     id = id,
     alias = alias,
     bank = bank,
@@ -40,6 +40,10 @@ fun CreditCard.toEntity() = CardEntity(
     membershipMonth = membershipMonth,
     membershipDay = membershipDay,
     membershipReminderDays = membershipReminderDays,
+    createdAt = createdAt,
+    updatedAt = now,
+    deletedAt = null,
+    pendingSync = true,
 )
 
 fun ExpenseEntity.toDomain() = Expense(
@@ -53,7 +57,7 @@ fun ExpenseEntity.toDomain() = Expense(
     subcategory = subcategory,
 )
 
-fun Expense.toEntity() = ExpenseEntity(
+fun Expense.toPendingEntity(createdAt: Long, now: Long) = ExpenseEntity(
     id = id,
     cardId = cardId,
     amount = amount,
@@ -62,6 +66,10 @@ fun Expense.toEntity() = ExpenseEntity(
     kind = kind.name,
     category = category,
     subcategory = subcategory,
+    createdAt = createdAt,
+    updatedAt = now,
+    deletedAt = null,
+    pendingSync = true,
 )
 
 fun IncomeEntity.toDomain() = Income(
@@ -71,11 +79,15 @@ fun IncomeEntity.toDomain() = Income(
     date = LocalDate.ofEpochDay(epochDay),
 )
 
-fun Income.toEntity() = IncomeEntity(
+fun Income.toPendingEntity(createdAt: Long, now: Long) = IncomeEntity(
     id = id,
     amount = amount,
     source = source,
     epochDay = date.toEpochDay(),
+    createdAt = createdAt,
+    updatedAt = now,
+    deletedAt = null,
+    pendingSync = true,
 )
 
 fun CardMonthStatusEntity.toDomain() = CardMonthStatus(
@@ -85,9 +97,12 @@ fun CardMonthStatusEntity.toDomain() = CardMonthStatus(
     paid = paid,
 )
 
-fun CardMonthStatus.toEntity() = CardMonthStatusEntity(
+fun CardMonthStatus.toPendingEntity(now: Long) = CardMonthStatusEntity(
     cardId = cardId,
     yearMonth = month.toString(),
     markedAsUsed = markedAsUsed,
     paid = paid,
+    updatedAt = now,
+    deletedAt = null,
+    pendingSync = true,
 )
